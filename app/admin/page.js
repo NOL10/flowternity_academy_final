@@ -17,6 +17,7 @@ import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { toast } from 'sonner';
 import { useAuth } from '@/app/providers';
 import { SPORTS, MEMBERSHIPS as MEMBERSHIPS_LOCAL, LEADERSHIP_METRICS, METRIC_SCORES, KIDS_LEVELS } from '@/lib/flowternity/config';
+import { generateInvoicePDF } from '@/lib/flowternity/invoice-pdf';
 import {
   Trash2, Plus, Users, Calendar, Activity, Sparkles, Search, CreditCard,
   Megaphone, UserCog, ClipboardList, CheckCircle2, XCircle, Save, Flame,
@@ -2995,11 +2996,14 @@ function PaymentsSection() {
 
   // Calculate payment stats (from current page only for refunded)
   const refunded = payments.filter(p => p.status === 'refunded').reduce((s, p) => s + p.amount, 0);
-  const download = (p) => {
-    const html = `<html><body style="font-family:Inter,sans-serif;padding:40px"><h1>Flowternity Invoice</h1><p>Ref: ${p.ref}</p><p>User: ${p.user_name} (${p.user_email})</p><p>Amount: ₹${p.amount.toLocaleString('en-IN')}</p><p>Status: ${p.status}</p><p>Date: ${new Date(p.created_at).toLocaleString('en-IN')}</p></body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `invoice-${p.ref}.html`; a.click();
+  const download = async (p) => {
+    const user = {
+      name: p.user_name,
+      email: p.user_email,
+      phone: p.user_phone || 'N/A',
+    };
+    const doc = await generateInvoicePDF(p, user);
+    doc.save(`invoice-${p.ref}.pdf`);
   };
 
   const refund = async (p) => {
