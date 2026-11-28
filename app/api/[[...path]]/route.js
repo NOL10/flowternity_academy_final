@@ -1371,19 +1371,23 @@ async function handleRoute(request, { params }) {
       // Determine start date based on existing membership status
       let chainStartDate = now; // Default: start immediately
       
-      // Check for ACTIVE membership in the same sport to chain the start date
-      const activeMembership = await db.collection('user_memberships').findOne({
-        user_id: auth.user.id,
-        child_profile_id,
-        sport_id: mem.sport_id,
-        status: 'active'
-      });
-      
-      // If ACTIVE membership exists, chain from its expiry date
-      if (activeMembership && activeMembership.expiry_date) {
-        // New membership starts the day after active membership expires
-        chainStartDate = new Date(activeMembership.expiry_date);
-        chainStartDate.setDate(chainStartDate.getDate() + 1); // Start day after expiry
+      // For slot memberships, always start immediately (no chaining)
+      // For unlimited memberships, check for active membership to chain the start date
+      if (!isSlotPlan) {
+        // Check for ACTIVE membership in the same sport to chain the start date
+        const activeMembership = await db.collection('user_memberships').findOne({
+          user_id: auth.user.id,
+          child_profile_id,
+          sport_id: mem.sport_id,
+          status: 'active'
+        });
+        
+        // If ACTIVE membership exists, chain from its expiry date
+        if (activeMembership && activeMembership.expiry_date) {
+          // New membership starts the day after active membership expires
+          chainStartDate = new Date(activeMembership.expiry_date);
+          chainStartDate.setDate(chainStartDate.getDate() + 1); // Start day after expiry
+        }
       }
       
       // Calculate expiry based on start date
