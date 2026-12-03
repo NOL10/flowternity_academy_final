@@ -1457,17 +1457,8 @@ async function handleRoute(request, { params }) {
         // Show only this child's memberships
         membershipsQuery.child_profile_id = childProfileId;
         bookingsQuery.child_profile_id = childProfileId;
-      } else {
-        // If no child specified, show memberships without child_profile_id (parent's own)
-        membershipsQuery.$or = [
-          { child_profile_id: null },
-          { child_profile_id: { $exists: false } }
-        ];
-        bookingsQuery.$or = [
-          { child_profile_id: null },
-          { child_profile_id: { $exists: false } }
-        ];
       }
+      // If no child specified, return ALL memberships/bookings for the user (already filtered by user_id)
 
       const memberships = await db.collection('user_memberships')
         .find(membershipsQuery).sort({ created_at: -1 }).toArray();
