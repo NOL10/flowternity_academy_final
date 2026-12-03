@@ -498,7 +498,11 @@ async function handleRoute(request, { params }) {
       
       if (!child || (!child.athlete_name && !child.child_name) || !child.dob) return err('Athlete name & DOB required');
 
-      const emailLower = email.toLowerCase();
+      // Email validation: reject double dots (..)
+      const emailLower = email.toLowerCase().trim();
+      if (emailLower.includes('..')) return err('Invalid email: contains consecutive dots', 400);
+      
+      // Check for existing email (case-insensitive)
       const existing = await db.collection('users').findOne({ email: emailLower });
       if (existing) return err('Email already registered — please sign in first, then buy a membership.', 409);
       const isAdmin = emailLower === (process.env.ADMIN_EMAIL || '').toLowerCase();
@@ -670,14 +674,20 @@ async function handleRoute(request, { params }) {
       const { full_name, email, phone, password } = body || {};
       if (!full_name || !email || !password) return err('full_name, email, password required');
       if (password.length < 6) return err('Password must be 6+ chars');
-      const existing = await db.collection('users').findOne({ email: email.toLowerCase() });
+      
+      // Email validation: reject double dots (..)
+      const normalizedEmail = email.toLowerCase().trim();
+      if (normalizedEmail.includes('..')) return err('Invalid email: contains consecutive dots', 400);
+      
+      // Check for existing email (case-insensitive)
+      const existing = await db.collection('users').findOne({ email: normalizedEmail });
       if (existing) return err('Email already registered', 409);
-      const isAdmin = email.toLowerCase() === (process.env.ADMIN_EMAIL || '').toLowerCase();
+      const isAdmin = normalizedEmail === (process.env.ADMIN_EMAIL || '').toLowerCase();
       const user = {
         id: uuidv4(),
         role: isAdmin ? 'admin' : 'member',
         full_name,
-        email: email.toLowerCase(),
+        email: normalizedEmail,
         phone: phone || '',
         address: '',
         emergency_contact: '',
