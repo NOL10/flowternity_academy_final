@@ -93,7 +93,7 @@ async function migrate() {
     }
     
     console.log('\n✅ Migration complete!');
-    console.log(`User ${correctEmail} now has all membership and booking data.`);
+    console.log(`User ${CORRECT_EMAIL} now has all membership and booking data.`);
     
   } catch (error) {
     console.error('❌ Migration failed:', error);
