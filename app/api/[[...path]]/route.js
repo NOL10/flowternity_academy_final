@@ -4130,7 +4130,7 @@ async function handleRoute(request, { params }) {
       // - child_profile_id matches the athlete's ID or is null
       const allLevels = athleteIds.length ? await db.collection('athlete_levels').find({
         user_id: { $in: parentIds },
-        sport_id,
+        sport_id: sportId,
         $or: [
           { child_profile_id: { $in: athleteIds } },  // Child profiles
           { child_profile_id: null }                   // Parent profiles
